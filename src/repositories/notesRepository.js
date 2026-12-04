@@ -26,17 +26,18 @@ async function addNewNoteRecord(oldNotesFile, newRecordTitle, requestId) {
   return newRecord;
 }
 
-async function deleteNoteRecord(notes, id) {
-  const noteToDelete = notes.find((note) => String(note.id) === id);
+async function deleteNoteRecord(notes, idToDelete) {
+  const noteToDelete = notes.find((note) => String(note.id) === idToDelete);
   if (!noteToDelete) return null;
 
-  const remainingNotes = notes.filter((note) => String(note.id) !== id);
+  const remainingNotes = notes.filter((note) => String(note.id) !== idToDelete);
   await fs.writeFile(notesPath, JSON.stringify(remainingNotes));
+
   return noteToDelete;
 }
 
-async function updateNoteRecord(notes, id, updates) {
-  const noteIndex = notes.findIndex((note) => String(note.id) === id);
+async function updateNoteRecord(notes, idToUpdate, updates) {
+  const noteIndex = notes.findIndex((note) => String(note.id) === idToUpdate);
   if (noteIndex === -1) return null;
 
   const currentNote = notes[noteIndex];
@@ -49,6 +50,7 @@ async function updateNoteRecord(notes, id, updates) {
   const updatedNote = { ...currentNote, ...updates };
   const updatedNotes = [...notes];
   updatedNotes[noteIndex] = updatedNote;
+
   await fs.writeFile(notesPath, JSON.stringify(updatedNotes));
   return updatedNote;
 }

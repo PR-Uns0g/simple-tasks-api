@@ -6,7 +6,7 @@ const {
   deleteNoteRecord,
   updateNoteRecord,
 } = require("../repositories/notesRepository");
-const { logger } = require("../config/logger");
+const { noteEvents } = require("../events/noteEvents");
 const { ApiError } = require("../http/apiError");
 
 async function parseRequestBody(req, operation) {
@@ -40,11 +40,9 @@ async function listOrCreateTask(req, res) {
       Array.isArray(input) ||
       Object.keys(input).length === 0
     ) {
-      throw new ApiError(
-        400,
-        "Request body must be a non-empty JSON object.",
-        { operation: "create_note" },
-      );
+      throw new ApiError(400, "Request body must be a non-empty JSON object.", {
+        operation: "create_note",
+      });
     }
 
     if (typeof input.title !== "string" || !input.title.trim()) {
@@ -59,7 +57,7 @@ async function listOrCreateTask(req, res) {
       input.title.trim(),
       req.requestId,
     );
-    logger.info("Note created and saved successfully.", {
+    noteEvents.emit("note:created", {
       requestId: req.requestId,
       noteId: note.id,
     });
@@ -92,13 +90,18 @@ async function getUpdateOrDeleteTask(req, res, id) {
   if (req.method === "DELETE") {
     const notes = await loadFile();
     const deletedNote = await deleteNoteRecord(notes, id);
+
     if (!deletedNote) {
-      throw new ApiError(404, `Note with id: ${id} was not found to be deleted`, {
-        operation: "delete_note",
-      });
+      throw new ApiError(
+        404,
+        `Note with id: ${id} was not found to be deleted`,
+        {
+          operation: "delete_note",
+        },
+      );
     }
 
-    logger.info("Note deleted successfully", {
+    noteEvents.emit("note:deleted", {
       requestId: req.requestId,
       noteId: deletedNote.id,
     });
@@ -145,18 +148,30 @@ async function getUpdateOrDeleteTask(req, res, id) {
     }
 
     const notes = await loadFile();
+    const noteBeforeUpdate = notes.find((note) => String(note.id) === id);
     const updatedNote = await updateNoteRecord(notes, id, updates);
+
     if (!updatedNote) {
-      throw new ApiError(404, `Note with id: ${id} was not found to be updated`, {
-        operation: "update_note",
+      throw new ApiError(
+        404,
+        `Note with id: ${id} was not found to be updated`,
+        {
+          operation: "update_note",
+        },
+      );
+    }
+
+    const changedFields = Object.keys(updates).filter(
+      (field) => noteBeforeUpdate[field] !== updates[field],
+    );
+    if (changedFields.length > 0) {
+      noteEvents.emit("note:updated", {
+        requestId: req.requestId,
+        noteId: updatedNote.id,
+        fields: changedFields,
       });
     }
 
-    logger.info("Note updated successfully", {
-      requestId: req.requestId,
-      noteId: updatedNote.id,
-      fields: Object.keys(updates),
-    });
     jsonResponse(res, 200, { status: "success", message: "OK!" });
     return;
   }
