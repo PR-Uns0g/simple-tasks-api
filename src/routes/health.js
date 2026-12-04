@@ -1,12 +1,7 @@
-const { jsonResponse, methodNotAllowedResponse } =
+const { jsonResponse } =
   require("../http/responses");
 
 function healthCheck(req, res) {
-  if (req.method !== "GET") {
-    methodNotAllowedResponse(req, res, "GET");
-    return;
-  }
-
   jsonResponse(res, 200, {
     status: "healthy",
     message: "OK!",

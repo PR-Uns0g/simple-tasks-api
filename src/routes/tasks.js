@@ -21,16 +21,7 @@ async function parseRequestBody(req, operation) {
   }
 }
 
-function methodNotAllowed(allowedMethods) {
-  throw new ApiError(405, "Method not allowed!", {
-    headers: { Allow: allowedMethods.join(", ") },
-    operation: "method_not_allowed",
-  });
-}
-
 async function listOrCreateTask(req, res) {
-  const allowedMethods = ["GET", "POST"];
-
   if (req.method === "POST") {
     const input = await parseRequestBody(req, "parse_request");
 
@@ -80,13 +71,9 @@ async function listOrCreateTask(req, res) {
     });
     return;
   }
-
-  methodNotAllowed(allowedMethods);
 }
 
 async function getUpdateOrDeleteTask(req, res, id) {
-  const allowedMethods = ["GET", "DELETE", "PATCH"];
-
   if (req.method === "DELETE") {
     const notes = await loadFile();
     const deletedNote = await deleteNoteRecord(notes, id);
@@ -195,8 +182,6 @@ async function getUpdateOrDeleteTask(req, res, id) {
     });
     return;
   }
-
-  methodNotAllowed(allowedMethods);
 }
 
 module.exports = { listOrCreateTask, getUpdateOrDeleteTask };
