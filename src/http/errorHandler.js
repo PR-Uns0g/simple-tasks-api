@@ -1,12 +1,13 @@
 const { logger } = require("../config/logger");
 const { jsonResponse } = require("./responses");
+
 const { ApiError } = require("./apiError");
 
 const codeMapping = {
-    400: "MALFORMED_REQUEST_BODY",
-    404: "NOTE_NOT_FOUND",
-    405: "WRONG_METHOD",
-    500: "SERVER_ERROR"
+  400: "MALFORMED_REQUEST_BODY",
+  404: "NOTE_NOT_FOUND",
+  405: "WRONG_METHOD",
+  500: "SERVER_ERROR"
 }
 
 function errorHandler(err, req, res) {

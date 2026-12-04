@@ -1,6 +1,6 @@
 # Notes API
 
-A small todo/notes API built with Node.js for learning purposes. 
+A small todo/notes API built with Node.js for learning purposes.
 
 It uses the native `node:http` module to build a pretty simple RESTful API and stores notes directly in a JSON file, without Express.js or other HTTP abstractions.
 
@@ -98,3 +98,18 @@ curl http://localhost:1234/tasks/1
 
 curl -X DELETE http://localhost:1234/tasks/1
 ```
+
+---
+
+## Features
+
+Although this API is simple I tried to explore some node concepts so I understand what exactly tools like express abstract away (and also because I love overegineering)
+
+Below are some things to add:
+
+- [x] `ApiError` class at [`/src/http/apiError.js`](./src/http/apiError.js) + centralized `errorHandler()` function at [`/src/http/errorHandler.js`](/src/http/errorHandler.js)
+- [x] A logger built with winston package. 
+  - Check [`/src/config/logger.js`](/src/config/logger.js) and its implementations throughout the code;
+- [x] Native api event emitters with node's EventEmitter class. 
+  - Check [`/src/events/noteEvents.js`](/src/events/noteEvents.js) and its usage;
+- [] Request lifecycle hooks with a middleware to time requests, generate request IDs, validate methods, etc
