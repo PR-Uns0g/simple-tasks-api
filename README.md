@@ -1,4 +1,4 @@
-# Notes API
+# Notes API (Node)
 
 A small todo/notes API built with Node.js for learning purposes.
 
