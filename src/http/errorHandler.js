@@ -5,7 +5,7 @@ const { ApiError } = require("./apiError");
 
 const codeMapping = {
   400: "MALFORMED_REQUEST_BODY",
-  404: "NOTE_NOT_FOUND",
+  404: "TASK_NOT_FOUND",
   405: "WRONG_METHOD",
   500: "SERVER_ERROR"
 }

@@ -1,22 +1,22 @@
-# Notes API (Node)
+# Tasks API (Node)
 
-A small todo/notes API built with Node.js for learning purposes.
+A small todo/tasks API built with Node.js for learning purposes.
 
-It uses the native `node:http` module to build a pretty simple RESTful API and stores notes directly in a JSON file, without Express.js or other HTTP abstractions.
+It uses the native `node:http` module to build a pretty simple RESTful API and stores tasks directly in a JSON file, without Express.js or other HTTP abstractions.
 
 ## Current status
 
 The core API is implemented and usable locally:
 
 - `GET /health` health check
-- `GET`, `POST`, `PATCH`, and `DELETE` note operations
+- `GET`, `POST`, `PATCH`, and `DELETE` task operations
 - Route parameter parsing for `/tasks/:id`
 - JSON request validation with centralized API error responses
-- JSON-file persistence in `.output/notes.json`
-- Request IDs, request timing, Winston logging, and note lifecycle events
+- JSON-file persistence in `.output/tasks.json`
+- Request IDs, request timing, Winston logging, and task lifecycle events
 - Development server restart through Node's built-in file watcher
 
-This project does not currently include an automated test suite or a database/ORM. **Its intend is to learn Node.js with some "hardcore" implemented.**. Data is stored locally in a JSON file at `.output/notes.json`.
+This project does not currently include an automated test suite or a database/ORM. **Its intend is to learn Node.js with some "hardcore" implemented.**. Data is stored locally in a JSON file at `.output/tasks.json`.
 
 ## Run locally
 
@@ -47,13 +47,13 @@ npm run dev
 GET /health
 ```
 
-### List notes
+### List tasks
 
 ```http
 GET /tasks
 ```
 
-### Create a note
+### Create a task
 
 ```http
 POST /tasks
@@ -64,13 +64,13 @@ Content-Type: application/json
 }
 ```
 
-### Get a note
+### Get a task
 
 ```http
 GET /tasks/:id
 ```
 
-### Update a note
+### Update a task
 
 The `title` and `status` fields can be changed.
 
@@ -83,7 +83,7 @@ Content-Type: application/json
 }
 ```
 
-### Delete a note
+### Delete a task
 
 ```http
 DELETE /tasks/:id
@@ -126,7 +126,7 @@ Implemented features:
 - [x] A logger built with [winston package](https://www.npmjs.com/package/winston). 
   - Check [`src/config/logger.js`](./src/config/logger.js) and its implementations throughout the code;
 - [x] Native api event emitters with node's EventEmitter class. 
-  - Check [`src/events/noteEvents.js`](./src/events/noteEvents.js) and its usage;
+  - Check [`src/events/taskEvents.js`](./src/events/taskEvents.js) and its usage;
 - [x] Request lifecycle middleware to time requests, generate request IDs, validate methods, and run API handlers.
   - Check [`src/http/middleware.js`](/src/http/middleware.js) and the way middlewares are used throughout the code; 
 

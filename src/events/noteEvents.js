@@ -1,5 +1,5 @@
 const { EventEmitter } = require("node:events");
 
-const noteEvents = new EventEmitter();
+const taskEvents = new EventEmitter();
 
-module.exports = { noteEvents };
+module.exports = { taskEvents };

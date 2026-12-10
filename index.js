@@ -1,26 +1,26 @@
 const { logger } = require("./src/config/logger");
-const { noteEvents } = require("./src/events/noteEvents");
+const { taskEvents } = require("./src/events/taskEvents");
 
 const { createServer } = require("./src/app");
 
-noteEvents.on("note:created", ({ requestId, noteId }) => {
-  logger.info("Note created and saved successfully.", {
+taskEvents.on("task:created", ({ requestId, taskId }) => {
+  logger.info("Task created and saved successfully.", {
     requestId,
-    noteId,
+    taskId,
   });
 });
 
-noteEvents.on("note:deleted", ({ requestId, noteId }) => {
-  logger.info("Note deleted successfully", {
+taskEvents.on("task:deleted", ({ requestId, taskId }) => {
+  logger.info("Task deleted successfully", {
     requestId,
-    noteId,
+    taskId,
   });
 });
 
-noteEvents.on("note:updated", ({ requestId, noteId, fields }) => {
-  logger.info("Note updated successfully", {
+taskEvents.on("task:updated", ({ requestId, taskId, fields }) => {
+  logger.info("Task updated successfully", {
     requestId,
-    noteId,
+    taskId,
     fields,
   });
 });

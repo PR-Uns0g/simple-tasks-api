@@ -2,11 +2,11 @@ const { readRequestBody } = require("../http/request");
 const { jsonResponse } = require("../http/responses");
 const {
   loadFile,
-  addNewNoteRecord,
-  deleteNoteRecord,
-  updateNoteRecord,
-} = require("../repositories/notesRepository");
-const { noteEvents } = require("../events/noteEvents");
+  addNewTaskRecord,
+  deleteTaskRecord,
+  updateTaskRecord,
+} = require("../repositories/tasksRepository");
+const { taskEvents } = require("../events/taskEvents");
 const { ApiError } = require("../http/apiError");
 
 async function parseRequestBody(req, operation) {
@@ -32,25 +32,25 @@ async function listOrCreateTask(req, res) {
       Object.keys(input).length === 0
     ) {
       throw new ApiError(400, "Request body must be a non-empty JSON object.", {
-        operation: "create_note",
+        operation: "create_task",
       });
     }
 
     if (typeof input.title !== "string" || !input.title.trim()) {
       throw new ApiError(400, "Title must be a non-empty string.", {
-        operation: "create_note",
+        operation: "create_task",
       });
     }
 
-    const notes = await loadFile();
-    const note = await addNewNoteRecord(
-      notes,
+    const tasks = await loadFile();
+    const task = await addNewTaskRecord(
+      tasks,
       input.title.trim(),
       req.requestId,
     );
-    noteEvents.emit("note:created", {
+    taskEvents.emit("task:created", {
       requestId: req.requestId,
-      noteId: note.id,
+      taskId: task.id,
     });
     jsonResponse(res, 201, {
       status: "success",
@@ -60,14 +60,14 @@ async function listOrCreateTask(req, res) {
   }
 
   if (req.method === "GET") {
-    const notes = await loadFile();
+    const tasks = await loadFile();
     jsonResponse(res, 200, {
       status: "success",
       message:
-        notes.length > 0
-          ? "OK! Here is the list of notes."
-          : "OK! There are no notes yet.",
-      notes,
+        tasks.length > 0
+          ? "OK! Here is the list of tasks."
+          : "OK! There are no tasks yet.",
+      tasks,
     });
     return;
   }
@@ -75,22 +75,22 @@ async function listOrCreateTask(req, res) {
 
 async function getUpdateOrDeleteTask(req, res, id) {
   if (req.method === "DELETE") {
-    const notes = await loadFile();
-    const deletedNote = await deleteNoteRecord(notes, id);
+    const tasks = await loadFile();
+    const deletedTask = await deleteTaskRecord(tasks, id);
 
-    if (!deletedNote) {
+    if (!deletedTask) {
       throw new ApiError(
         404,
-        `Note with id: ${id} was not found to be deleted`,
+        `Task with id: ${id} was not found to be deleted`,
         {
-          operation: "delete_note",
+          operation: "delete_task",
         },
       );
     }
 
-    noteEvents.emit("note:deleted", {
+    taskEvents.emit("task:deleted", {
       requestId: req.requestId,
-      noteId: deletedNote.id,
+      taskId: deletedTask.id,
     });
     jsonResponse(res, 200, { status: "success", message: "OK!" });
     return;
@@ -111,7 +111,7 @@ async function getUpdateOrDeleteTask(req, res, id) {
       throw new ApiError(
         400,
         "PATCH body must include title and/or status; these are the only editable fields.",
-        { operation: "update_note" },
+        { operation: "update_task" },
       );
     }
 
@@ -119,7 +119,7 @@ async function getUpdateOrDeleteTask(req, res, id) {
     if (Object.hasOwn(input, "title")) {
       if (typeof input.title !== "string" || !input.title.trim()) {
         throw new ApiError(400, "Title must be a non-empty string.", {
-          operation: "update_note",
+          operation: "update_task",
         });
       }
       updates.title = input.title.trim();
@@ -128,33 +128,33 @@ async function getUpdateOrDeleteTask(req, res, id) {
     if (Object.hasOwn(input, "status")) {
       if (typeof input.status !== "string" || !input.status.trim()) {
         throw new ApiError(400, "Status must be a non-empty string.", {
-          operation: "update_note",
+          operation: "update_task",
         });
       }
       updates.status = input.status.trim();
     }
 
-    const notes = await loadFile();
-    const noteBeforeUpdate = notes.find((note) => String(note.id) === id);
-    const updatedNote = await updateNoteRecord(notes, id, updates);
+    const tasks = await loadFile();
+    const taskBeforeUpdate = tasks.find((task) => String(task.id) === id);
+    const updatedTask = await updateTaskRecord(tasks, id, updates);
 
-    if (!updatedNote) {
+    if (!updatedTask) {
       throw new ApiError(
         404,
-        `Note with id: ${id} was not found to be updated`,
+        `Task with id: ${id} was not found to be updated`,
         {
-          operation: "update_note",
+          operation: "update_task",
         },
       );
     }
 
     const changedFields = Object.keys(updates).filter(
-      (field) => noteBeforeUpdate[field] !== updates[field],
+      (field) => taskBeforeUpdate[field] !== updates[field],
     );
     if (changedFields.length > 0) {
-      noteEvents.emit("note:updated", {
+      taskEvents.emit("task:updated", {
         requestId: req.requestId,
-        noteId: updatedNote.id,
+        taskId: updatedTask.id,
         fields: changedFields,
       });
     }
@@ -164,21 +164,21 @@ async function getUpdateOrDeleteTask(req, res, id) {
   }
 
   if (req.method === "GET") {
-    const notes = await loadFile();
-    const noteToDisplay = notes.find((note) => String(note.id) === id);
+    const tasks = await loadFile();
+    const taskToDisplay = tasks.find((task) => String(task.id) === id);
 
-    if (!noteToDisplay) {
+    if (!taskToDisplay) {
       throw new ApiError(
         404,
-        `Note with id: ${id} was not found in the notes list`,
-        { operation: "search_note" },
+        `Task with id: ${id} was not found in the tasks list`,
+        { operation: "search_task" },
       );
     }
 
     jsonResponse(res, 200, {
       status: "success",
-      message: "OK! Here is the note",
-      note: noteToDisplay,
+      message: "OK! Here is the task",
+      task: taskToDisplay,
     });
     return;
   }
