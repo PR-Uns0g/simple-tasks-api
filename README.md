@@ -1,6 +1,6 @@
-# Notes API (Express)
+# Tasks API (Express)
 
-A learning project that rebuilds a small notes API with Express and TypeScript. The goal is to preserve the original API's behaviour from the branch `node-version` while exploring the backend architecture and tools behind it.
+A learning project that rebuilds a small tasks API with Express and TypeScript. The goal is to preserve the original API's behaviour from the branch `node-version` while exploring the backend architecture and tools behind it.
 
 The Express implementation is a work in progress. The current scaffold responds to `GET /`; the API contract below describes the behavior it is intended to provide as the implementation develops.
 
@@ -8,12 +8,12 @@ The Express implementation is a work in progress. The current scaffold responds 
 
 - **TypeScript** for application code and compile-time checks.
 - **Express** for HTTP routing and middleware.
-- **PostgreSQL and Prisma** for persistent note storage and database access.
+- **PostgreSQL and Prisma** for persistent task storage and database access.
 - **Pino** for structured logs, including request IDs and request timing.
 - **Zod** for parsing and validating request data.
 - **Vitest and Supertest** for unit and HTTP integration tests.
 
-The implementation is organized around app setup, server startup, middleware, and note-related modules. The aim is to keep HTTP handling, validation, business logic, persistence, and error handling distinct and testable.
+The implementation is organized around app setup, server startup, middleware, and task-related modules. The aim is to keep HTTP handling, validation, business logic, persistence, and error handling distinct and testable.
 
 ## Run locally
 
@@ -37,15 +37,15 @@ The Express implementation is intended to retain these routes:
 | Method | Path | Purpose |
 | --- | --- | --- |
 | `GET` | `/health` | Check server health |
-| `GET` | `/tasks` | List notes |
-| `POST` | `/tasks` | Create a note |
-| `GET` | `/tasks/:id` | Get a note |
-| `PATCH` | `/tasks/:id` | Update a note's title and/or status |
-| `DELETE` | `/tasks/:id` | Delete a note |
+| `GET` | `/tasks` | List tasks |
+| `POST` | `/tasks` | Create a task |
+| `GET` | `/tasks/:id` | Get a task |
+| `PATCH` | `/tasks/:id` | Update a task's title and/or status |
+| `DELETE` | `/tasks/:id` | Delete a task |
 
-Notes have an integer `id`, a non-empty `title`, and a `status` that defaults to `"pending"`.
+Tasks have an integer `id`, a non-empty `title`, and a `status` that defaults to `"pending"`.
 
-### Create a note
+### Create a task
 
 ```http
 POST /tasks
@@ -65,19 +65,19 @@ The title is trimmed before saving. A successful creation returns `201 Created`:
 }
 ```
 
-### List notes
+### List tasks
 
 ```http
 GET /tasks
 ```
 
-The response contains a `notes` array and a message indicating whether it contains any notes:
+The response contains a `tasks` array and a message indicating whether it contains any tasks:
 
 ```json
 {
   "status": "success",
-  "message": "OK! Here is the list of notes.",
-  "notes": [
+  "message": "OK! Here is the list of tasks.",
+  "tasks": [
     {
       "id": 1,
       "title": "Learn Express",
@@ -87,9 +87,9 @@ The response contains a `notes` array and a message indicating whether it contai
 }
 ```
 
-### Read, update, and delete a note
+### Read, update, and delete a task
 
-Use `/tasks/:id` to retrieve, update, or delete a note. Updates accept one or both of `title` and `status`; both must be non-empty strings when supplied.
+Use `/tasks/:id` to retrieve, update, or delete a task. Updates accept one or both of `title` and `status`; both must be non-empty strings when supplied.
 
 ```http
 PATCH /tasks/1
@@ -100,11 +100,11 @@ Content-Type: application/json
 }
 ```
 
-Successful reads return the note in a `note` field. Successful updates and deletions return a JSON status and message. Requests for an unknown note return `404 Not Found`.
+Successful reads return the task in a `task` field. Successful updates and deletions return a JSON status and message. Requests for an unknown task return `404 Not Found`.
 
 ### Errors
 
-Errors use JSON responses with a status and message. The API is intended to return `400` for invalid request data, `404` for unknown routes or notes, and `405` for unsupported methods. Unexpected errors return `500` without exposing internal details.
+Errors use JSON responses with a status and message. The API is intended to return `400` for invalid request data, `404` for unknown routes or tasks, and `405` for unsupported methods. Unexpected errors return `500` without exposing internal details.
 
 ## Architecture goals
 
@@ -112,14 +112,16 @@ Errors use JSON responses with a status and message. The API is intended to retu
 - Centralize error handling and keep responses consistent.
 - Validate and parse input at the HTTP boundary.
 - Keep route handlers thin and separate business logic from database access.
-- Preserve note lifecycle events and structured request logging.
+- Preserve task lifecycle events and structured request logging.
 - Use Prisma with PostgreSQL while learning how its queries map to SQL.
 - Compare Express routing, middleware, and error handling with the original Node.js HTTP implementation.
+
+> The architecture used here is intentionally overengineered.
 
 ## Project status
 
 - [x] TypeScript and Express application scaffold
-- [ ] Reproduce the health and notes API routes
+- [ ] Reproduce the health and tasks API routes
 - [ ] Add PostgreSQL and Prisma persistence
 - [ ] Add request ID, logging, validation, and error middleware
 - [ ] Add automated tests
