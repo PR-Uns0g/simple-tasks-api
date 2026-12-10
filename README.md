@@ -1,6 +1,6 @@
 # Notes API (Express)
 
-A learning project that rebuilds a small notes API with Express and TypeScript. The goal is to preserve the existing API's behavior while exploring the backend architecture and tools behind it.
+A learning project that rebuilds a small notes API with Express and TypeScript. The goal is to preserve the original API's behaviour from the branch `node-version` while exploring the backend architecture and tools behind it.
 
 The Express implementation is a work in progress. The current scaffold responds to `GET /`; the API contract below describes the behavior it is intended to provide as the implementation develops.
 
@@ -123,3 +123,12 @@ Errors use JSON responses with a status and message. The API is intended to retu
 - [ ] Add PostgreSQL and Prisma persistence
 - [ ] Add request ID, logging, validation, and error middleware
 - [ ] Add automated tests
+
+## Compare with the original API
+
+The original Node.js implementation is available on the `node-version` branch.
+Switch to that branch to inspect or run it:
+
+```bash
+git switch node-version
+```
