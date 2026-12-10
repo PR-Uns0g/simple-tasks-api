@@ -129,3 +129,15 @@ Implemented features:
   - Check [`src/events/noteEvents.js`](./src/events/noteEvents.js) and its usage;
 - [x] Request lifecycle middleware to time requests, generate request IDs, validate methods, and run API handlers.
   - Check [`src/http/middleware.js`](/src/http/middleware.js) and the way middlewares are used throughout the code; 
+
+---
+
+## Express Version
+
+The same API was built using Express.js
+
+To check the express implementation run the command below
+
+```bash
+git switch root
+```

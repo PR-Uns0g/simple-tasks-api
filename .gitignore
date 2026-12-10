@@ -3,5 +3,8 @@ node_modules/
 # output files
 .output/
 
+# build 
+dist/
+
 *.log
 .env
